@@ -6,20 +6,24 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import jakarta.inject.Named;
+import org.apache.camel.Header;  // ADDED: Import Camel Header annotation
 
 @ApplicationScoped
+@Named("bankService") 
 public class BankService {
     
     @Transactional
-    public Account createAccount(String accountNumber, String holder, BigDecimal initial) {
+    public Account createAccount(@Header("number") String accountNumber, @Header("holder") String holder, @Header("balance") String balanceStr) { 
+        BigDecimal initial = new BigDecimal(balanceStr);
         Account account = new Account(accountNumber, holder, initial);
         account.persist();
         return account;
     }
     
     @Transactional
-    public Account updateAccount(String accountNumber, String newHolder) {
+    public Account updateAccount(@Header("accountNumber") String accountNumber, @Header("holder") String newHolder) { 
         Account account = Account.find("accountNumber", accountNumber).firstResult();
         if (account != null) {
             account.accountHolder = newHolder;
@@ -28,7 +32,8 @@ public class BankService {
     }
     
     @Transactional
-    public Account deposit(String accountNumber, BigDecimal amount) {
+    public Account deposit(@Header("accountNumber") String accountNumber, @Header("amount") String amountStr) {
+        BigDecimal amount = new BigDecimal(amountStr);
         Account account = Account.find("accountNumber", accountNumber).firstResult();
         if (account == null) {
             throw new RuntimeException("Account not found");
@@ -46,7 +51,8 @@ public class BankService {
     }
     
     @Transactional
-    public Account withdraw(String accountNumber, BigDecimal amount) {
+    public Account withdraw(@Header("accountNumber") String accountNumber, @Header("amount") String amountStr) { 
+        BigDecimal amount = new BigDecimal(amountStr); 
         Account account = Account.find("accountNumber", accountNumber).firstResult();
         if (account == null) {
             throw new RuntimeException("Account not found");
@@ -67,7 +73,8 @@ public class BankService {
     }
     
     @Transactional
-    public void transfer(String from, String to, BigDecimal amount) {
+    public String transfer(@Header("from") String from, @Header("to") String to, @Header("amount") String amountStr) {
+        BigDecimal amount = new BigDecimal(amountStr); 
         Account fromAcc = Account.find("accountNumber", from).firstResult();
         Account toAcc = Account.find("accountNumber", to).firstResult();
         
@@ -88,5 +95,17 @@ public class BankService {
         txn.type = "TRANSFER";
         txn.timestamp = LocalDateTime.now();
         txn.persist();
+        
+        return "Transfer completed successfully from " + from + " to " + to;
+    }
+    
+    @Transactional
+    public List<Account> listAllAccounts() {
+        return Account.listAll();
+    }
+
+    @Transactional
+    public List<Transaction> listAllTransactions() {
+        return Transaction.listAll();
     }
 }

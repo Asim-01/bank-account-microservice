@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes xmlns="http://camel.apache.org/schema/spring">
+
+    <route id="createAccountRoute">
+        <from uri="direct:createAccount"/>
+        <log message="Creating account: ${header.number} for ${header.holder} with balance ${header.balance}"/>
+        <bean ref="bankService" method="createAccount"/>
+    </route>
+
+    <route id="updateAccountRoute">
+        <from uri="direct:updateAccount"/>
+        <log message="Updating account: ${header.accountNumber}"/>
+        <bean ref="bankService" method="updateAccount"/>
+    </route>
+
+    <route id="listAccountsRoute">
+        <from uri="direct:listAccounts"/>
+        <log message="Fetching all accounts"/>
+        <bean ref="bankService" method="listAllAccounts"/>
+    </route>
+
+    <route id="depositRoute">
+        <from uri="direct:deposit"/>
+        <log message="Deposit ${header.amount} to account ${header.accountNumber}"/>
+        <bean ref="bankService" method="deposit"/>
+    </route>
+
+    <route id="withdrawRoute">
+        <from uri="direct:withdraw"/>
+        <log message="Withdraw ${header.amount} from account ${header.accountNumber}"/>
+        <bean ref="bankService" method="withdraw"/>
+    </route>
+
+    <route id="transferRoute">
+        <from uri="direct:transfer"/>
+        <log message="Transfer ${header.amount} from ${header.from} to ${header.to}"/>
+        <bean ref="bankService" method="transfer"/>
+    </route>
+
+    <route id="listTransactionsRoute">
+        <from uri="direct:listTransactions"/>
+        <log message="Fetching all transactions"/>
+        <bean ref="bankService" method="listAllTransactions"/>
+    </route>
+
+</routes>
